@@ -31,11 +31,11 @@ PVGIS 返回的逐时辐照和气象数据保存为 raw_weather.csv。pvlib 用�
 
 ## 4. 火电机组容量整数化
 
-thermal.mode 为 fixed 时，火电容量由固定机组台数决定：
+thermal.mode 为 fixed 时，火电容量由固定机组台数决定，且只能设置一种标准机组容量：
 
     火电总装机容量(MW) = 660 × n660 + 1000 × n1000
 
-thermal.mode 为 optimize 时，机组台数是整数优化变量，火电总容量同时受 capacity_min_mw 和 capacity_max_mw 约束。可在 unit_sizes_mw 中调整允许的标准机组容量。
+thermal.mode 为 optimize 时，模型从 unit_sizes_mw 中选择一种标准机组容量，机组台数是整数优化变量，火电总容量同时受 capacity_min_mw 和 capacity_max_mw 约束。不能同时建设不同容量的机组。
 
 新能源占比约束按风光总发电量与外送计划电量之比计算。该指标不追踪储能电量的能源来源，也不等同于受端逐时绿电比例认证。
 

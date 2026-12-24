@@ -119,6 +119,8 @@ class PowerPlanModel:
             raise ValueError("fixed_units 中的机组容量必须出现在 unit_sizes_mw 中")
         if any(count < 0 for count in self.thermal_fixed_units.values()):
             raise ValueError("固定火电机组台数不能为负")
+        if sum(count > 0 for count in self.thermal_fixed_units.values()) > 1:
+            raise ValueError("固定火电配置只能选择一种机组容量，不能混用")
         thermal_capacity = sum(
             size * self.thermal_fixed_units.get(size, 0) for size in self.thermal_sizes
         )
@@ -226,14 +228,29 @@ class PowerPlanModel:
             thermal_nom = generator_nom.sel(name="Thermal")
             max_capacity = float(thermal["capacity_max_mw"])
             unit_sum = 0
+            selected_types = []
             for size in self.thermal_sizes:
+                max_units = int(math.floor(max_capacity / size))
                 units = model.add_variables(
                     lower=0,
-                    upper=int(math.floor(max_capacity / size)),
+                    upper=max_units,
                     integer=True,
                     name=f"thermal_units_{size}_mw",
                 )
+                selected = model.add_variables(
+                    binary=True,
+                    name=f"thermal_type_{size}_mw_selected",
+                )
+                model.add_constraints(
+                    units <= max_units * selected,
+                    name=f"thermal_units_only_if_{size}_mw_selected",
+                )
+                selected_types.append(selected)
                 unit_sum = unit_sum + size * units
+            model.add_constraints(
+                sum(selected_types) <= 1,
+                name="thermal_select_at_most_one_unit_type",
+            )
             model.add_constraints(
                 thermal_nom == unit_sum,
                 name="thermal_capacity_is_integer_unit_sum",
