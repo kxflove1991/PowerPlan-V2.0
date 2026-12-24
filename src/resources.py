@@ -225,9 +225,13 @@ def load_availability_csv(path: str | Path, year: int, timezone: str) -> pd.Data
     if "Datetime" in frame:
         index = pd.DatetimeIndex(pd.to_datetime(frame.pop("Datetime"), errors="raise"))
     elif "Date" in frame and "Time" in frame:
-        date = frame.pop("Date").astype(str)
-        time = frame.pop("Time").astype(str)
-        index = pd.DatetimeIndex(pd.to_datetime(date + " " + time, errors="raise"))
+        date = frame.pop("Date").astype(str).str.strip()
+        time = frame.pop("Time").astype(str).str.strip()
+        # Some spreadsheet exports prefix hours with a day-like token (e.g. "2 10:00").
+        time = time.str.replace(r"^\d+\s+(?=\d{1,2}:\d{2}$)", "", regex=True)
+        index = pd.DatetimeIndex(
+            pd.to_datetime(date + " " + time, format="mixed", errors="raise")
+        )
     else:
         first = frame.columns[0]
         parsed = pd.to_datetime(frame[first], errors="coerce")

@@ -222,8 +222,8 @@ class PowerPlanModel:
         transmission = constraints["transmission"]
 
         generator_nom = model.variables["Generator-p_nom"]
-        thermal_nom = generator_nom.sel(name="Thermal")
         if self.thermal_mode == "optimize":
+            thermal_nom = generator_nom.sel(name="Thermal")
             max_capacity = float(thermal["capacity_max_mw"])
             unit_sum = 0
             for size in self.thermal_sizes:
@@ -286,12 +286,21 @@ class PowerPlanModel:
             name="maximum_unserved_energy",
         )
 
-        available = (
-            wind_nom * self.data["WindPower"] + solar_nom * self.data["SolarPower"]
+        wind_availability = xr.DataArray(
+            self.data["WindPower"].to_numpy(),
+            coords={"snapshot": network.snapshots},
+            dims=["snapshot"],
         )
+        solar_availability = xr.DataArray(
+            self.data["SolarPower"].to_numpy(),
+            coords={"snapshot": network.snapshots},
+            dims=["snapshot"],
+        )
+        available = wind_nom * wind_availability + solar_nom * solar_availability
         curtailment = model.add_variables(
             lower=0,
             coords={"snapshot": network.snapshots},
+            dims=["snapshot"],
             name="renewable_curtailment",
         )
         model.add_constraints(
