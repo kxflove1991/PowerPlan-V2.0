@@ -285,6 +285,14 @@ class PowerPlanModel:
         wind_p = gen_p.sel({gen_dim: "Wind"})
         solar_p = gen_p.sel({gen_dim: "Solar"})
         shed_p = gen_p.sel({gen_dim: "Load_Shedding"})
+        if bool(storage.get("renewable_charging_only", True)):
+            link_p = model.variables["Link-p"]
+            link_dim = next(dim for dim in link_p.dims if dim != "snapshot")
+            battery_charge = link_p.sel({link_dim: "Battery_Charge"})
+            model.add_constraints(
+                battery_charge <= wind_p + solar_p,
+                name="storage_charge_limited_to_renewable_generation",
+            )
         weights = xr.DataArray(
             network.snapshot_weightings["generators"].to_numpy(),
             coords={"snapshot": network.snapshots},

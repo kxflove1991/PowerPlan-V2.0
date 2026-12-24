@@ -50,6 +50,7 @@ constraints:
     capacity_max_mw: 8000
     minimum_stable_output_pu: 0.20
   storage:
+    renewable_charging_only: true
     min_power_to_renewable_ratio: 0.15
     max_power_to_renewable_ratio: 0.20
     min_duration_hours: 4.0
