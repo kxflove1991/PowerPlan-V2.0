@@ -1,0 +1,90 @@
+settings:
+  solver: highs
+  solver_options:
+    threads: 4
+  results_dir: results
+  timezone: Asia/Shanghai
+
+resource:
+  source: pvgis
+  latitude: 39.0
+  longitude: 102.0
+  year: 2020
+  database: PVGIS-ERA5
+  pv:
+    tilt_deg: 39.0
+    azimuth_deg: 180.0
+    dc_ac_ratio: 1.20
+    inverter_efficiency: 0.96
+    losses_percent: 14.0
+  wind:
+    turbine_type: custom_10mw
+    hub_height_m: 120
+    measurement_height_m: 10
+    roughness_length_m: 0.05
+    density_correction: true
+
+export_profile:
+  path: data/load_data.csv
+  format: monthly_24x12
+  load_unit: kW
+  input_sign: positive
+  time_column: datetime
+  power_column: export_mw
+
+constraints:
+  transmission:
+    capacity_mw: 8000
+    efficiency: 1.0
+    min_utilization_hours: 0
+    min_renewable_share: 0.50
+    max_curtailment_rate: 0.10
+    max_load_shedding_rate: 0.0
+  thermal:
+    mode: fixed
+    unit_sizes_mw: [660, 1000]
+    fixed_units:
+      660: 4
+      1000: 0
+    capacity_min_mw: 2640
+    capacity_max_mw: 8000
+    minimum_stable_output_pu: 0.20
+  storage:
+    min_power_to_renewable_ratio: 0.15
+    max_power_to_renewable_ratio: 0.20
+    min_duration_hours: 4.0
+    max_duration_hours: 4.0
+    power_min_mw: 0
+    power_max_mw: 8000
+    energy_min_mwh: 0
+    energy_max_mwh: 32000
+
+costs:
+  discount_rate: 0.05
+  lifetime_years: 20
+  wind:
+    capex_rmb_per_kw: 3300
+    fixed_opex_rmb_per_kw_year: 30
+  solar:
+    capex_rmb_per_kw: 2900
+    fixed_opex_rmb_per_kw_year: 27
+  thermal:
+    capex_rmb_per_kw: 4800
+    fixed_opex_rmb_per_kw_year: 10
+    fuel_rmb_per_mwh: 185
+  storage:
+    power_capex_rmb_per_kw: 800
+    energy_capex_rmb_per_kwh: 750
+    fixed_opex_rmb_per_kw_year: 60
+    charge_efficiency: 0.927
+    discharge_efficiency: 0.927
+  penalties:
+    load_shedding_rmb_per_mwh: 100000
+    curtailment_rmb_per_mwh: 100
+
+renewable_capacity:
+  wind_min_mw: 0
+  wind_max_mw: 30000
+  solar_min_mw: 0
+  solar_max_mw: 30000
+

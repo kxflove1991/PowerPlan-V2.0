@@ -1,0 +1,10 @@
+pypsa>=0.35,<0.40
+linopy>=0.3,<1.0
+highspy>=1.7
+pandas>=2.0,<3.0
+numpy>=1.26,<2.0
+pyyaml>=6.0
+pvlib>=0.13,<0.17
+windpowerlib>=0.2.2
+matplotlib>=3.8,<4.0
+
