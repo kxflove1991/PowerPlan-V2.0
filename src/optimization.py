@@ -209,7 +209,7 @@ class PowerPlanModel:
             "Generator",
             "Load_Shedding",
             bus="Export_Bus",
-            p_nom=line_capacity,
+            p_nom=float(self.data["export_target_mw"].max()),
             marginal_cost=float(penalties.get("load_shedding_rmb_per_mwh", 100000)),
         )
 

@@ -115,7 +115,10 @@ def _simulate_pv(weather: pd.DataFrame, resource_config: dict) -> pd.Series:
     )
     system = PVSystem(
         arrays=[array],
-        inverter_parameters={"pdc0": 1_000_000.0, "eta_inv_nom": inverter_eff},
+        inverter_parameters={
+            "pdc0": 1_000_000.0 / inverter_eff,
+            "eta_inv_nom": inverter_eff,
+        },
         losses_parameters={"losses": losses_percent},
     )
     chain = PVModelChain(
