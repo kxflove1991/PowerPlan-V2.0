@@ -38,6 +38,8 @@ constraints:
     efficiency: 1.0
     min_utilization_hours: 0
     min_renewable_share: 0.50
+    renewable_share_basis: receiving_end
+    green_cost_tolerance_percent: 0.0
     max_curtailment_rate: 0.10
     max_load_shedding_rate: 0.0
   thermal:
@@ -49,10 +51,31 @@ constraints:
     capacity_min_mw: 2640
     capacity_max_mw: 8000
     minimum_stable_output_pu: 0.20
+    operation:
+      enabled: true
+      minimum_stable_output_pu: 0.20
+      ramp_up_pu_per_hour: 0.30
+      ramp_down_pu_per_hour: 0.30
+      start_ramp_pu: 0.30
+      stop_ramp_pu: 0.30
+      min_up_time_hours: 8
+      min_down_time_hours: 8
+      startup_cost_rmb_per_unit: 0
+      shutdown_cost_rmb_per_unit: 0
+      initial_online_units:
+        660: 0
+        1000: 0
+      initial_dispatch_mw: 0
   storage:
     renewable_charging_only: true
-    min_power_to_renewable_ratio: 0.15
-    max_power_to_renewable_ratio: 0.20
+    preferred_min_power_to_renewable_ratio: 0.15
+    preferred_max_power_to_renewable_ratio: 0.20
+    enforce_min_power_to_renewable_ratio: false
+    relaxation_steps:
+      - {min: 0.10, max: 0.25}
+      - {min: 0.05, max: 0.30}
+      - {min: 0.00, max: 0.35}
+    enforce_charge_discharge_exclusivity: true
     min_duration_hours: 4.0
     max_duration_hours: 4.0
     power_min_mw: 0
@@ -73,6 +96,7 @@ costs:
     capex_rmb_per_kw: 4800
     fixed_opex_rmb_per_kw_year: 10
     fuel_rmb_per_mwh: 185
+  transmission_tariff_rmb_per_mwh: 0
   storage:
     power_capex_rmb_per_kw: 800
     energy_capex_rmb_per_kwh: 750
